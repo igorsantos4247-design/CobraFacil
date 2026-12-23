@@ -1,4 +1,4 @@
-const CACHE_NAME = "cobrafacil-v1";
+const CACHE_NAME = "cobrafacil-v2";
 
 const ARQUIVOS = [
   "./",
@@ -53,5 +53,39 @@ self.addEventListener("fetch", evento => {
         return resposta;
       })
       .catch(() => caches.match(evento.request))
+  );
+});
+
+// Receber notificações push
+self.addEventListener("push", evento => {
+  let dados = {};
+
+  try {
+    dados = evento.data ? evento.data.json() : {};
+  } catch {
+    dados = {
+      body: evento.data ? evento.data.text() : ""
+    };
+  }
+
+  evento.waitUntil(
+    self.registration.showNotification(
+      dados.title || "CobraFácil",
+      {
+        body: dados.body || "Você tem uma cobrança para conferir.",
+        icon: "./icon.svg",
+        badge: "./icon.svg",
+        data: { url: "./" }
+      }
+    )
+  );
+});
+
+// Abrir o CobraFácil ao tocar na notificação
+self.addEventListener("notificationclick", evento => {
+  evento.notification.close();
+
+  evento.waitUntil(
+    clients.openWindow("./")
   );
 });
