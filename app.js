@@ -412,6 +412,7 @@ async function atualizarSessao(session) {
     usuarioAtual = session.user.id;
     mostrarAplicativo(true);
     await carregarCobrancas();
+    adicionarBotaoNotificacoes();
   } else {
     usuarioAtual = null;
     cobrancas = [];
@@ -419,7 +420,94 @@ async function atualizarSessao(session) {
     mostrarCobrancas();
   }
 }
+const VAPID_PUBLIC_KEY = "BHPOQeuDPw8j62IU_5OzMC94N2CduUL2r79HZtTJYxl6CyY8VSHSt2ZAneX6mBuviaO-cd4PEtLsOpXcoX0TOf4";
 
+function converterChaveVapid(chave) {
+  const padding = "=".repeat((4 - chave.length % 4) % 4);
+  const base64 = (chave + padding)
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
+
+  const binario = atob(base64);
+  return Uint8Array.from(binario, letra => letra.charCodeAt(0));
+}
+
+function adicionarBotaoNotificacoes() {
+  const aplicativo = document.getElementById("app");
+
+  if (!aplicativo || document.getElementById("ativarNotificacoes")) {
+    return;
+  }
+
+  const botao = document.createElement("button");
+  botao.id = "ativarNotificacoes";
+  botao.type = "button";
+  botao.textContent = "Ativar notificações";
+
+  botao.style.padding = "12px 18px";
+  botao.style.margin = "12px";
+  botao.style.background = "#173b57";
+  botao.style.color = "white";
+  botao.style.border = "none";
+  botao.style.borderRadius = "8px";
+  botao.style.cursor = "pointer";
+
+  botao.addEventListener("click", async () => {
+    try {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+        alert("Este navegador não oferece suporte a notificações push.");
+        return;
+      }
+
+      if (!("Notification" in window)) {
+        alert("As notificações não estão disponíveis neste navegador.");
+        return;
+      }
+
+      const permissao = await Notification.requestPermission();
+
+      if (permissao !== "granted") {
+        alert("Permissão para notificações não concedida.");
+        return;
+      }
+
+      const registro = await navigator.serviceWorker.ready;
+
+      let assinatura = await registro.pushManager.getSubscription();
+
+      if (!assinatura) {
+        assinatura = await registro.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: converterChaveVapid(VAPID_PUBLIC_KEY)
+        });
+      }
+
+      const dados = assinatura.toJSON();
+
+      const { error } = await supabaseClient
+        .from("push_subscriptions")
+        .upsert({
+          user_id: usuarioAtual,
+          endpoint: dados.endpoint,
+          p256dh: dados.keys.p256dh,
+          auth: dados.keys.auth
+        }, {
+          onConflict: "endpoint"
+        });
+
+      if (error) throw error;
+
+      botao.textContent = "Notificações ativadas";
+      alert("Dispositivo cadastrado para receber notificações!");
+
+    } catch (erro) {
+      console.error("Erro nas notificações:", erro);
+      alert("Não foi possível ativar: " + erro.message);
+    }
+  });
+
+  aplicativo.appendChild(botao);
+}
 supabaseClient.auth.onAuthStateChange((evento, session) => {
   setTimeout(() => atualizarSessao(session), 0);
 });
