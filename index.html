@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>CobraFácil</title>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#173b57">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CobraFácil">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <div>
+      <h1>CobraFácil</h1>
+      <p>Controle suas cobranças com facilidade.</p>
+    </div>
+  </header>
+
+<section class="painel container" id="telaLogin">
+  <h2>Acesse sua conta</h2>
+  <p>Entre para acessar suas cobranças.</p>
+
+  <form id="formLogin">
+    <label for="email">E-mail</label>
+    <input id="email" type="email" placeholder="seu@email.com" required>
+
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" placeholder="Sua senha" required>
+
+    <button type="submit">Entrar</button>
+    <button type="button" id="btnCadastro">Criar minha conta</button>
+  </form>
+
+  <p id="mensagemLogin"></p>
+</section>
+
+<main class="container" id="app" hidden>
+    <section class="resumo">
+      <div class="cartao">
+        <span>Total a receber</span>
+        <strong id="totalReceber">R$ 0,00</strong>
+      </div>
+      <div class="cartao">
+        <span>Em atraso</span>
+        <strong id="totalAtrasado">R$ 0,00</strong>
+      </div>
+      <div class="cartao">
+        <span>Recebido</span>
+        <strong id="totalRecebido">R$ 0,00</strong>
+      </div>
+    </section>
+    <section class="painel">
+  <h2>Avisos de vencimento</h2>
+  <div id="avisosVencimento">
+    <p>Carregando avisos...</p>
+  </div>
+</section>
+
+    <section class="painel">
+      <h2>Cadastrar cobrança</h2>
+
+      <form id="formCobranca">
+        <label for="nome">Nome da pessoa</label>
+        <input id="nome" type="text" placeholder="Nome completo" required>
+
+        <label for="valor">Valor (R$)</label>
+        <input id="valor" type="number" min="0.01" step="0.01" placeholder="0,00" required>
+
+        <label for="vencimento">Data de vencimento</label>
+        <input id="vencimento" type="date" required>
+
+        <label for="telefone">Telefone (opcional)</label>
+        <input id="telefone" type="tel" placeholder="(31) 99999-9999">
+
+        <label for="observacoes">Observações</label>
+        <textarea id="observacoes" placeholder="Informações adicionais"></textarea>
+
+        <button type="submit">Cadastrar cobrança</button>
+      </form>
+    </section>
+
+    <section class="painel">
+      <h2>Minhas cobranças</h2>
+      <input id="pesquisa" type="search" placeholder="Pesquisar por nome...">
+      <div class="filtros">
+  <button onclick="filtrar('todas')">Todas</button>
+  <button onclick="filtrar('pendentes')">Pendentes</button>
+  <button onclick="filtrar('pagas')">Pagas</button>
+</div>
+      <div id="listaCobrancas">
+        <p class="vazio">Nenhuma cobrança cadastrada.</p>
+      </div>
+      <section class="painel">
+  <h2>Histórico de recebimentos</h2>
+  <div id="historicoRecebimentos">
+    <p class="vazio">Nenhum pagamento recebido.</p>
+  </div>
+</section>
+    </section>
+  </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body>
+</html>
